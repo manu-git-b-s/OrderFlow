@@ -12,7 +12,7 @@ const envSchema = z.object({
 
   JWT_ACCESS_SECRET: z.string().min(32),
 
-  JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
+  JWT_ACCESS_EXPIRES_IN: z.string().regex(/^[1-9]\d*[smhd]$/).default("15m"),
 
   REFRESH_TOKEN_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
 

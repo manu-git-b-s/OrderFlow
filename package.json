@@ -13,11 +13,40 @@
     "infra:down": "docker compose down",
     "infra:logs": "docker compose logs -f",
     "infra:status": "docker compose ps",
-    "infra:stats": "docker stats"
+    "infra:stats": "docker stats",
+    "typecheck": "tsc --noEmit",
+    "migrate": "npm -w @orderflow/auth-service exec prisma migrate deploy && node --import tsx scripts/migrate.ts",
+    "dev": "node --import tsx scripts/dev.ts",
+    "test": "node --import tsx --test --test-isolation=none tests/unit/*.test.ts",
+    "test:integration": "node --import tsx scripts/test-integration.ts",
+    "build": "npm run build --workspaces --if-present",
+    "prisma:generate": "npm -w @orderflow/auth-service exec prisma generate",
+    "admin:promote": "node --import tsx scripts/promote-admin.ts",
+    "seed:demo": "node --import tsx scripts/seed-demo.ts",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "@reduxjs/toolkit": "^2.16.0",
+    "@tanstack/react-query": "^5.108.7",
+    "kafkajs": "^2.2.4",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-redux": "^9.3.1",
+    "redis": "^6.4.0"
   }
 }

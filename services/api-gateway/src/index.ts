@@ -17,7 +17,7 @@ app.use(helmet());
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: config.origins,
     credentials: true,
   }),
 );
@@ -26,6 +26,10 @@ app.use(
   pinoHttp({
     logger,
     genReqId: () => randomUUID(),
+    serializers: {
+      req: (req) => ({ id: req.id, method: req.method }),
+      res: (res) => ({ statusCode: res.statusCode }),
+    },
   }),
 );
 
@@ -100,6 +104,8 @@ for (const route of routes) {
                 message: "Service temporarily unavailable",
               }),
             );
+          } else {
+            res.destroy();
           }
         },
       },

@@ -1,6 +1,9 @@
 import "dotenv/config";
 
 export const config = {
+  origins: (
+    process.env.WEB_ORIGINS ?? "http://localhost:5173,http://localhost:5174"
+  ).split(","),
   port: Number(process.env.PORT || 4000),
 
   services: {

@@ -1,0 +1,8 @@
+{
+  "name": "@orderflow/web",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "class-variance-authority": "^0.7.1"
+  }
+}

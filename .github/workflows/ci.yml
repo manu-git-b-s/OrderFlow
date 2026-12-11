@@ -1,0 +1,55 @@
+name: OrderFlow CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - name: Configure isolated test environment
+        shell: bash
+        run: |
+          jwt="$(openssl rand -hex 32)"
+          password="$(openssl rand -hex 16)"
+          echo "::add-mask::$jwt"
+          echo "::add-mask::$password"
+          umask 077
+          printf 'POSTGRES_PASSWORD=%s\nDATABASE_URL=postgresql://orderflow:%s@127.0.0.1:5432/orderflow\nJWT_ACCESS_SECRET=%s\n' "$password" "$password" "$jwt" > .env
+          printf 'DATABASE_URL=postgresql://orderflow:%s@127.0.0.1:5432/auth_db\nJWT_ACCESS_SECRET=%s\nBCRYPT_SALT_ROUNDS=10\n' "$password" "$jwt" > services/auth-service/.env
+      - run: npm ci
+      - run: npm run prisma:generate
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: docker compose up -d --wait
+      - run: npm run migrate
+      - run: npx playwright install --with-deps chromium
+      - name: Integration and browser tests
+        shell: bash
+        run: |
+          node --import tsx scripts/dev.ts > orderflow-ci.log 2>&1 &
+          backend=$!
+          trap 'kill "$backend" 2>/dev/null || true' EXIT
+          for port in {4000..4007}; do
+            ready=no
+            for attempt in {1..65}; do
+              if curl --fail --silent --max-time 1 "http://127.0.0.1:$port/health" > /dev/null; then ready=yes; break; fi
+              sleep 1
+            done
+            if [ "$ready" != yes ]; then echo "Service on $port did not start"; exit 1; fi
+          done
+          npm run test:integration
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: orderflow-test-output
+          path: |
+            orderflow-ci.log
+            test-results/
